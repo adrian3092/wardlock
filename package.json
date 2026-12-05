@@ -1,0 +1,26 @@
+{
+  "name": "wardlock",
+  "version": "1.0.0",
+  "description": "Wardlock: a friendly, offline, post-quantum file locker built on age (typage)",
+  "scripts": {
+    "pretest": "node build.mjs",
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "Adrian Zielinski",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "age-encryption": "0.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrian3092/wardlock.git"
+  },
+  "homepage": "https://github.com/adrian3092/wardlock"
+}

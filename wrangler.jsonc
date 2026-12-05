@@ -1,0 +1,9 @@
+// Cloudflare deploys wardlock.dev from this: the static files in dist/site
+// (built by `npm run build`), including dist/site/_headers.
+{
+  "name": "wardlock",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/site"
+  }
+}

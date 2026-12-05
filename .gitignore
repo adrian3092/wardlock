@@ -1,0 +1,9 @@
+node_modules/
+# never commit keys or test output
+*.age
+my-secret-key*
+style-samples/vendor/
+
+# built output (rebuild with npm run build) and local design samples
+dist/
+style-samples/

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<meta name="referrer" content="no-referrer">
+<title>Wardlock</title>
+<!--FAVICON-->
+<style>/*STYLE*/</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+            <rect width="32" height="32" fill="#fff"/>
+            <polyline points="10.5,17.5 13,24.5 16,19.5 19,24.5 21.5,17.5" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <path d="M10 14V10a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <rect x="5" y="13" width="22" height="17" rx="4.5" fill="currentColor" mask="url(#logo-cut)"/>
+      </svg>
+      <h1>Wardlock</h1>
+    </div>
+    <span class="badge">Works offline</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p><strong>Wardlock</strong> locks files and messages so only the right person can open them, safe even from future quantum computers.</p>
+  </div>
+
+  <section class="steps" aria-label="How it works">
+    <div class="card"><span class="num">Step 1</span><p><strong>Make a padlock and a key.</strong> Your padlock is for sharing. Your key stays with you.</p></div>
+    <div class="card"><span class="num">Step 2</span><p><strong>Give your padlock to people.</strong> They use it to lock files for you. A padlock can lock, but it can never unlock.</p></div>
+    <div class="card"><span class="num">Step 3</span><p><strong>Only your key opens them.</strong> Not the sender, not the internet, not us.</p></div>
+  </section>
+
+  <details class="card tips">
+    <summary>Staying safe: 5 quick tips</summary>
+    <ol>
+      <li><strong>Check padlocks by phone.</strong> When someone sends you their padlock, call them and compare check codes. It takes 30 seconds and stops anyone from secretly swapping it.</li>
+      <li><strong>Protect and back up your key file.</strong> Use a passphrase of 4 or more random words, and keep a second copy of the key file somewhere safe, like a USB stick in a drawer.</li>
+      <li><strong>Use a browser without add-ons.</strong> Browser extensions can see what's on this page. A separate browser profile with no extensions is safest. This page can't protect you from viruses already on your computer.</li>
+      <li><strong>Tidy up after unlocking.</strong> Unlocked files are ordinary files again. Delete them from your Downloads folder when you're done with them.</li>
+      <li><strong>Only open what you expected.</strong> Anyone with your padlock can lock files for you, so a locked file isn't proof of who sent it. Be careful opening unexpected files, just as with email attachments.</li>
+    </ol>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-keys" aria-controls="panel-keys" aria-selected="true">My padlock &amp; key</button>
+    <button role="tab" id="tab-lock" aria-controls="panel-lock" aria-selected="false">Lock</button>
+    <button role="tab" id="tab-unlock" aria-controls="panel-unlock" aria-selected="false">Unlock</button>
+  </div>
+
+  <!-- ============ KEYS ============ -->
+  <section class="card panel" role="tabpanel" id="panel-keys" aria-labelledby="tab-keys">
+    <h2>Your padlock and key</h2>
+    <p class="desc">Make them once, then share the padlock and keep the key.</p>
+
+    <div class="section">
+      <h3>Already have a key file?</h3>
+      <p class="hint">Open it to see your padlock and check code again, for example to share your padlock with someone new.</p>
+      <label class="btn outline">Open my key file<input type="file" id="existing-key-file" class="sr-only"></label>
+      <div id="existing-pass-box" hidden>
+        <label for="existing-pass">This key file is protected. Passphrase:</label>
+        <div class="group">
+          <input type="password" id="existing-pass" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false">
+          <button class="btn primary" id="existing-pass-ok">Show my padlock</button>
+        </div>
+      </div>
+      <p class="status" id="existing-status" aria-live="polite"></p>
+    </div>
+
+    <div class="section">
+      <h3>New here?</h3>
+      <p class="hint">Make your padlock and key. <strong>You only need to do this once.</strong> Each click makes a brand-new, different padlock and key, and things locked with an old padlock can only be opened with that old key.</p>
+      <button class="btn primary lg" id="make-keys">Make my padlock and key</button>
+      <p class="status" id="make-status" aria-live="polite"></p>
+    </div>
+
+    <div id="keys-result" hidden>
+      <div class="card inner padlock">
+        <div class="card-title">Your padlock: share it with anyone</div>
+        <p class="hint">Send this to people who want to send you private files. It's safe to post it publicly.</p>
+        <code class="long" id="my-padlock"></code>
+        <div class="buttons">
+          <button class="btn outline" id="copy-padlock">Copy padlock</button>
+          <button class="btn outline" id="save-padlock">Save padlock as a file</button>
+        </div>
+        <p class="checkline">Check code: <strong class="code" id="my-check-code"></strong></p>
+        <small>People who get your padlock may call you and read their check code back to you. If it matches this one, nobody swapped your padlock along the way. This code is safe to say out loud.</small>
+      </div>
+
+      <div class="card inner key" id="key-save-card">
+        <div class="card-title">Your key: keep it secret, keep it safe</div>
+        <p><strong>Save your key file now.</strong> It's the only way to open things locked with your padlock. If you lose it, nobody can open them. There is no "forgot my key".</p>
+        <label class="inline"><input type="checkbox" class="switch" role="switch" id="use-passphrase" checked> Protect my key file with a passphrase (recommended)</label>
+        <p class="status bad" id="no-pass-warning" hidden>Without a passphrase, anyone who gets a copy of your key file, for example from a lost USB stick or a hacked email, can open everything locked for you.</p>
+        <div id="passphrase-fields">
+          <div class="grid2">
+            <div><label for="new-pass">Passphrase</label><input type="password" id="new-pass" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false"></div>
+            <div><label for="new-pass2">Type it again</label><input type="password" id="new-pass2" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false"></div>
+          </div>
+          <div class="buttons"><button class="btn outline" id="suggest-pass" type="button">Suggest a passphrase</button></div>
+          <div id="suggested-box" hidden>
+            <p class="suggested" id="suggested"></p>
+            <button class="btn outline" id="hide-suggested" type="button">I've written it down: hide it</button>
+          </div>
+          <small>Use at least 15 characters. 4 or more random words work well, like <em>violin-staple-orbit-pickle</em>. You'll need it every time you unlock something. Don't let your browser save it: keeping the passphrase next to the key file defeats the point.</small>
+        </div>
+        <div class="buttons"><button class="btn primary" id="save-key">Save my key file</button></div>
+        <small>Keep a copy somewhere safe, like a USB stick in a drawer. Never email your key file or upload it anywhere.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOCK ============ -->
+  <section class="card panel" role="tabpanel" id="panel-lock" aria-labelledby="tab-lock" hidden>
+    <h2>Lock something for someone</h2>
+    <p class="desc">Only the padlock's owner will be able to open it.</p>
+
+    <div class="section">
+      <h3>1. Whose padlock?</h3>
+      <label for="padlocks" class="hint">Paste the padlock you were given (or several, one per line):</label>
+      <textarea class="mono" id="padlocks" rows="3" spellcheck="false" placeholder="age1pq1…"></textarea>
+      <div class="buttons"><label class="btn outline">Or open a padlock file<input type="file" id="padlock-file" accept=".txt,text/plain" class="sr-only"></label></div>
+      <p class="status" id="padlock-status" aria-live="polite"></p>
+      <div class="card inner" id="padlock-check" hidden>
+        <p><strong>Is this padlock really theirs?</strong> Someone could have swapped it on the way to you. Before locking anything important, call or meet the person and ask them to read you <em>their</em> check code (it's on their "My padlock &amp; key" tab). It must match exactly:</p>
+        <ul id="padlock-check-list"></ul>
+        <small>If it doesn't match, don't use this padlock. Ask them to send it again another way.</small>
+        <div id="multi-box" hidden>
+          <p class="status" id="multi-warning"></p>
+          <label class="inline"><input type="checkbox" id="confirm-multi"> <span id="confirm-multi-label"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 id="lock-what-label">2. What do you want to lock?</h3>
+      <fieldset class="choice" role="radiogroup" aria-labelledby="lock-what-label">
+        <label><input type="radio" name="lock-what" value="files" checked> Files</label>
+        <label><input type="radio" name="lock-what" value="message"> A message</label>
+      </fieldset>
+      <div id="lock-files-box">
+        <label class="btn outline">Choose files…<input type="file" id="lock-files" multiple class="sr-only"></label>
+        <p class="status" id="lock-files-list"></p>
+        <label class="inline"><input type="checkbox" class="switch" role="switch" id="hide-names" checked> Hide the file names (recommended)</label>
+        <small>Names like "tax return.pdf" can give away what's inside. With this on, your files are packed into one locked file with a plain name like <em>locked-k3x9qa.age</em>, and the real names come back when it's unlocked.</small>
+      </div>
+      <div id="lock-message-box" hidden>
+        <textarea id="lock-message" aria-label="Message to lock" rows="5" placeholder="Type your private message here"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>3. Lock it</h3>
+      <button class="btn primary lg" id="do-lock">Lock</button>
+      <p class="status" id="lock-status" aria-live="polite"></p>
+      <div id="lock-output" hidden>
+        <p class="hint" id="locked-message-label">Here is your locked message. Copy it into an email or chat. Only the padlock's owner can read it.</p>
+        <textarea class="mono" id="locked-message" aria-labelledby="locked-message-label" rows="8" readonly spellcheck="false"></textarea>
+        <div class="buttons"><button class="btn outline" id="copy-locked">Copy locked message</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UNLOCK ============ -->
+  <section class="card panel" role="tabpanel" id="panel-unlock" aria-labelledby="tab-unlock" hidden>
+    <h2>Unlock something sent to you</h2>
+    <p class="desc">You'll need your key file.</p>
+
+    <div class="section">
+      <h3>1. Your key file</h3>
+      <label class="btn outline">Open my key file<input type="file" id="key-file" class="sr-only"></label>
+      <div id="key-pass-box" hidden>
+        <label for="key-pass">This key file is protected. Passphrase:</label>
+        <div class="group">
+          <input type="password" id="key-pass" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false">
+          <button class="btn primary" id="key-pass-ok">Use key</button>
+        </div>
+      </div>
+      <p class="status" id="key-status" aria-live="polite"></p>
+    </div>
+
+    <div class="section">
+      <h3 id="unlock-what-label">2. What was sent to you?</h3>
+      <fieldset class="choice" role="radiogroup" aria-labelledby="unlock-what-label">
+        <label><input type="radio" name="unlock-what" value="files" checked> Locked files (usually ending in .age)</label>
+        <label><input type="radio" name="unlock-what" value="message"> A locked message</label>
+      </fieldset>
+      <div id="unlock-files-box">
+        <label class="btn outline">Choose locked files…<input type="file" id="unlock-files" multiple class="sr-only"></label>
+        <p class="status" id="unlock-files-list"></p>
+      </div>
+      <div id="unlock-message-box" hidden>
+        <textarea class="mono" id="unlock-message" aria-label="Locked message to unlock" rows="6" spellcheck="false" placeholder="-----BEGIN AGE ENCRYPTED FILE-----&#10;…&#10;-----END AGE ENCRYPTED FILE-----"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>3. Unlock it</h3>
+      <button class="btn primary lg" id="do-unlock">Unlock</button>
+      <p class="status" id="unlock-status" aria-live="polite"></p>
+      <div id="unlock-output" hidden>
+        <p class="hint" id="unlocked-message-label">The message says:</p>
+        <textarea id="unlocked-message" aria-labelledby="unlocked-message-label" rows="6" readonly></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p><strong>Private by design.</strong> Everything happens on this device. The page doesn't connect to the internet, and its built-in security settings block the usual ways a web page sends data.</p>
+  <p>Uses the open <a href="https://age-encryption.org" target="_blank" rel="noopener noreferrer">age</a> format with post-quantum padlocks (ML-KEM-768 + X25519), via the official <em>typage</em> library <!--TYPAGE_VERSION-->. Files work with the <code>age</code> command-line tool (version 1.3 or newer).</p>
+  <p class="poc">Not yet professionally audited. Use with care for anything critical.</p>
+</footer>
+<script>//SCRIPT</script>
+</body>
+</html>
