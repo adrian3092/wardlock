@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - name: Build and run tests
+        env:
+          BROWSER_CHANNEL: chrome
+        run: npm test
+
+      - name: Verify reproducible build
+        run: |
+          hash1=$(sha256sum dist/wardlock.html | awk '{print $1}')
+          npm run build
+          hash2=$(sha256sum dist/wardlock.html | awk '{print $1}')
+          test "$hash1" = "$hash2"
+          cat dist/site/sha256.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/wardlock.html
+            dist/site/sha256.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          HASH="$(awk '{print $1}' dist/site/sha256.txt)"
+          {
+            echo 'Offline, single-file post-quantum encryption built on `age` (`ML-KEM-768 + X25519`).'
+            echo ''
+            echo '### Verify this release'
+            echo ''
+            echo '```sh'
+            echo '# Check SHA-256 against sha256.txt (and wardlock.dev/sha256.txt)'
+            echo 'sha256sum -c sha256.txt'
+            echo ''
+            echo '# Verify GitHub build provenance attestation (proves wardlock.html was built from this commit in CI)'
+            echo "gh attestation verify wardlock.html --repo ${GITHUB_REPOSITORY}"
+            echo '```'
+            echo ''
+            echo "- **SHA-256 (\`wardlock.html\`):** \`${HASH}\`"
+          } > dist/release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping creation."
+          else
+            gh release create "$TAG" \
+              dist/wardlock.html \
+              dist/site/sha256.txt \
+              --title "$TAG" \
+              --notes-file dist/release-notes.md \
+              --generate-notes
+          fi

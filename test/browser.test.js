@@ -166,6 +166,24 @@ test('passphrase rules, suggestions, and the no-passphrase warning', async () =>
   assert.equal(await page.locator('#no-pass-warning').isVisible(), false);
 });
 
+test('save padlock as a file and drop it onto the Lock tab', async () => {
+  const padlockFile = await saveDownload(() => page.click('#save-padlock'));
+  assert.equal(path.basename(padlockFile), 'my-padlock.txt');
+  const padlockText = fs.readFileSync(padlockFile, 'utf8');
+  assert.match(padlockText, new RegExp(padlock));
+  assert.match(padlockText, new RegExp(myCheckCode));
+
+  await page.click('#tab-lock');
+  await page.evaluate((content) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([content], 'my-padlock.txt', { type: 'text/plain' }));
+    document.getElementById('padlocks').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, padlockText);
+  await page.locator('#padlock-check').waitFor();
+  assert.match(await status('padlock-status'), /✓ Padlock found/);
+  assert.equal(await page.locator('#padlock-check-list .code').textContent(), myCheckCode);
+});
+
 test('lock a message for that padlock', async () => {
   await page.click('#tab-lock');
   await page.fill('#padlocks', `Hi, here's my padlock:\n${padlock}\n`);

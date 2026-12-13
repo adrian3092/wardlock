@@ -147,9 +147,10 @@ input[type="password"], textarea {
 input[type="password"] { height: 36px; }
 textarea { resize: vertical; min-height: 60px; }
 textarea.mono { font: 12px/1.5 var(--mono); }
-input[type="password"]:focus-visible, textarea:focus-visible {
+input[type="password"]:focus-visible, textarea:focus-visible, textarea.drop-active {
   outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
 }
+textarea.drop-active { border-style: dashed; background: var(--muted-bg); }
 .group { display: flex; gap: 8px; }
 .group input { flex: 1; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }

@@ -127,9 +127,9 @@
 
     <div class="section">
       <h3>1. Whose padlock?</h3>
-      <label for="padlocks" class="hint">Paste the padlock you were given (or several, one per line):</label>
+      <label for="padlocks" class="hint">Paste the padlock you were given, or drop a padlock file here (several allowed, one per line):</label>
       <textarea class="mono" id="padlocks" rows="3" spellcheck="false" placeholder="age1pq1…"></textarea>
-      <div class="buttons"><label class="btn outline">Or open a padlock file<input type="file" id="padlock-file" accept=".txt,text/plain" class="sr-only"></label></div>
+      <div class="buttons"><label class="btn outline">Or open a padlock file<input type="file" id="padlock-file" accept=".txt,.padlock,text/plain" class="sr-only"></label></div>
       <p class="status" id="padlock-status" aria-live="polite"></p>
       <div class="card inner" id="padlock-check" hidden>
         <p><strong>Is this padlock really theirs?</strong> Someone could have swapped it on the way to you. Before locking anything important, call or meet the person and ask them to read you <em>their</em> check code (it's on their "My padlock &amp; key" tab). It must match exactly:</p>

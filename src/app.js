@@ -394,13 +394,34 @@ async function describePadlocks() {
 }
 $('padlocks').addEventListener('input', describePadlocks);
 
+async function loadPadlockFile(f) {
+  if (!f) return;
+  if (f.size > 100_000) return say($('padlock-status'), 'That file is too big to be a padlock file.', 'bad');
+  clearLockResult();
+  $('padlocks').value = (await f.text()).trim();
+  describePadlocks();
+}
+
 $('padlock-file').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   e.target.value = '';
+  await loadPadlockFile(f);
+});
+
+const padlockBox = $('padlocks');
+padlockBox.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  padlockBox.classList.add('drop-active');
+});
+padlockBox.addEventListener('dragleave', () => padlockBox.classList.remove('drop-active'));
+padlockBox.addEventListener('drop', async (e) => {
+  padlockBox.classList.remove('drop-active');
+  const f = e.dataTransfer?.files?.[0];
   if (!f) return;
-  if (f.size > 100_000) return say($('padlock-status'), 'That file is too big to be a padlock file.', 'bad');
-  $('padlocks').value = (await f.text()).trim();
-  describePadlocks();
+  e.preventDefault();
+  await loadPadlockFile(f);
 });
 
 $('do-lock').addEventListener('click', () =>

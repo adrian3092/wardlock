@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Build and run tests
+        env:
+          BROWSER_CHANNEL: chrome
+        run: npm test
+      - name: Verify reproducible build
+        run: |
+          hash1=$(sha256sum dist/wardlock.html | awk '{print $1}')
+          npm run build
+          hash2=$(sha256sum dist/wardlock.html | awk '{print $1}')
+          echo "Build 1: $hash1"
+          echo "Build 2: $hash2"
+          test "$hash1" = "$hash2"
